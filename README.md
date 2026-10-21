@@ -24,6 +24,21 @@ This repository is private, so the computer needs to be signed in to GitHub as A
    ```
 
    To install only some, run `claude plugin install <mod>@ash-mods` for each one you want.
+
+   Without PowerShell, type these into Claude Code itself instead, one at a time:
+
+   ```
+   /plugin marketplace add Ashley-Pettit/claude-mods
+   /plugin install villager-hp@ash-mods
+   /plugin install lgtm-flash@ash-mods
+   /plugin install logan-tools@ash-mods
+   /plugin install town-bell@ash-mods
+   /plugin install self-improve@ash-mods
+   /plugin install hackerman@ash-mods
+   ```
+
+   Or, in Command Prompt (cmd), after the `marketplace add` line:
+   `for %m in (villager-hp lgtm-flash logan-tools town-bell self-improve hackerman) do claude plugin install %m@ash-mods`
 3. **Start a new chat** to load them.
 
 ## Keep them up to date
