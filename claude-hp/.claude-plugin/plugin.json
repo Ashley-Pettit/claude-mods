@@ -1,0 +1,1 @@
+{ "name": "villager-hp", "version": "2.8.0", "description": "Your session and weekly usage limits as a villager health card", "types": "./types/index.d.ts" }

@@ -1,0 +1,41 @@
+{
+  "name": "ash-mods",
+  "owner": {
+    "name": "Ash"
+  },
+  "metadata": {
+    "description": "Ash's Claude Code mods, to install on any of Ash's computers"
+  },
+  "plugins": [
+    {
+      "name": "villager-hp",
+      "source": "./claude-hp",
+      "description": "Your session and weekly usage limits as a villager health card"
+    },
+    {
+      "name": "lgtm-flash",
+      "source": "./lgtm-flash",
+      "description": "Flashes LGTM above the prompt after Claude changes code"
+    },
+    {
+      "name": "logan-tools",
+      "source": "./logan-tools",
+      "description": "A Logan AI launcher above the prompt, and the Rapid deployment router"
+    },
+    {
+      "name": "town-bell",
+      "source": "./town-bell",
+      "description": "Rings the town bell when a test, build or install command fails"
+    },
+    {
+      "name": "self-improve",
+      "source": "./self-improve",
+      "description": "Auto improve for your Claude artifacts, with your own dashboard to cherry-pick from"
+    },
+    {
+      "name": "hackerman",
+      "source": "./hackerman",
+      "description": "A busy developer screen above the prompt while Claude works, once switched on with /hack on"
+    }
+  ]
+}

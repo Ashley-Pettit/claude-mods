@@ -1,0 +1,1 @@
+{ "name": "lgtm-flash", "version": "0.1.1", "description": "Flashes LGTM above the prompt after Claude changes code", "types": "./types/index.d.ts" }

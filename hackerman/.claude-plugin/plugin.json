@@ -1,0 +1,1 @@
+{ "name": "hackerman", "version": "0.1.0", "description": "Once switched on with /hack on, a busy developer screen plays above the prompt while Claude works: matrix rain, a bug fix typing itself, a system monitor with the pipeline, and a build log full of in-jokes", "author": { "name": "Ash" }, "types": "./types/index.d.ts" }

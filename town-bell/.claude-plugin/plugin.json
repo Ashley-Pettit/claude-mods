@@ -1,0 +1,1 @@
+{ "name": "town-bell", "version": "0.1.0", "description": "Rings the town bell when a test, build or install command fails: the bell swings and the villagers run for the town centre", "author": { "name": "Ash" }, "types": "./types/index.d.ts" }

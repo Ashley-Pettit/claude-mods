@@ -1,0 +1,19 @@
+# Only the mods and this marketplace go to GitHub. Everything else in this folder
+# (drafts, promo material, the archive, deploy-router) stays on this computer.
+/*
+!/.gitignore
+!/.claude-plugin/
+!/README.md
+!/claude-hp/
+!/lgtm-flash/
+!/logan-tools/
+!/town-bell/
+!/self-improve/
+!/hackerman/
+
+# Written on each computer by Claude Code, or by a mod while it runs.
+*/.claude-plugin/types/
+self-improve/.shots/
+self-improve/.work/
+self-improve/.inbox/
+node_modules/
