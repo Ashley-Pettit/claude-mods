@@ -16,24 +16,24 @@ Private. One marketplace, `ash-mods`, holding every mod I use, so each of my com
 This repository is private, so the computer needs to be signed in to GitHub as Ashley-Pettit first.
 
 1. **Sign in to GitHub.** In a terminal, run `gh auth login` and follow the prompts. Without the GitHub CLI, Git for Windows asks you to sign in in the browser the first time it reaches GitHub, which also works.
-2. **Start Claude Code** (`claude` in a terminal).
-3. **Install the mods you want**, one line each:
+2. **Add the marketplace and install every mod.** In PowerShell:
 
-   ```
-   /plugin install villager-hp --marketplace Ashley-Pettit/claude-mods
-   /plugin install lgtm-flash --marketplace Ashley-Pettit/claude-mods
-   /plugin install logan-tools --marketplace Ashley-Pettit/claude-mods
-   /plugin install town-bell --marketplace Ashley-Pettit/claude-mods
-   /plugin install self-improve --marketplace Ashley-Pettit/claude-mods
-   /plugin install hackerman --marketplace Ashley-Pettit/claude-mods
+   ```powershell
+   claude plugin marketplace add Ashley-Pettit/claude-mods
+   foreach ($m in 'villager-hp','lgtm-flash','logan-tools','town-bell','self-improve','hackerman') { claude plugin install "$m@ash-mods" }
    ```
 
-   The first time, it asks whether to add the marketplace: type `y`. Then press Enter for the scope.
-4. **Start a new chat** to load them.
+   To install only some, run `claude plugin install <mod>@ash-mods` for each one you want.
+3. **Start a new chat** to load them.
 
 ## Keep them up to date
 
-On a computer that installed them, run `/plugin marketplace update ash-mods`, then start a new chat.
+In PowerShell, then start a new chat:
+
+```powershell
+claude plugin marketplace update ash-mods
+foreach ($m in 'villager-hp','lgtm-flash','logan-tools','town-bell','self-improve','hackerman') { claude plugin update "$m@ash-mods" }
+```
 
 ## Changing a mod
 
