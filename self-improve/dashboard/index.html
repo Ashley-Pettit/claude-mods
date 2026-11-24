@@ -1,4 +1,4 @@
-<title>Self Improve</title>
+<title>AI Playground</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@500;600&display=swap">
 <style>
 /* Layout: a control deck. A moving HUD plate for a header, three tabs that stay in reach under it, and one page
@@ -152,7 +152,7 @@ h1::after { color: var(--accent); animation: tear-b 7s steps(1) infinite; }
 .btn.quiet:hover { border-color: var(--line-strong); color: var(--ink); }
 .btn.danger { background: var(--bad); border-color: var(--bad); color: var(--bad-ink); }
 .btn.quiet.warn { color: var(--bad); }
-.btn[disabled] { opacity: 0.6; cursor: default; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }
 .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .btn b { font-variant-numeric: tabular-nums; }
 .link { display: inline-flex; align-items: center; min-height: 28px; padding: 0; border: 0; background: none; color: var(--accent); font: 600 12px/1.2 var(--mono); text-align: left; text-decoration: none; overflow-wrap: anywhere; }
@@ -178,6 +178,8 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .modes button { flex: 1 1 auto; min-height: calc(var(--hit) - 6px); padding: 0 var(--s3); border: 0; border-radius: 3px; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; white-space: nowrap; transition: background-color var(--fast) ease, color var(--fast) ease; }
 .modes button:hover { color: var(--ink); }
 .modes button[aria-pressed="true"] { background: var(--line-strong); color: var(--ink); }
+/* Off, chosen, is told by a ring in the muted text colour too: its fill alone is too faint against the track */
+.modes button[data-mode="off"][aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--muted); }
 .modes button[data-mode="pick"][aria-pressed="true"] { background: var(--on); color: var(--on-ink); }
 .modes button[data-mode="immediate"][aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-ink); box-shadow: 0 0 12px var(--glow-strong); }
 
@@ -187,6 +189,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .banner p { font-size: var(--small); color: var(--muted); }
 .queue { display: flex; align-items: baseline; gap: var(--s3); padding: var(--s2) var(--s4); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--small); line-height: 1.45; color: var(--muted); }
 .queue b { color: var(--ink); }
+.queue > span:not(.dot) { min-width: 0; overflow-wrap: anywhere; }
 .queue .dot { color: var(--accent); border-radius: 1px; box-shadow: none; }
 .queue.is-waiting { border-color: transparent; background: var(--wait-soft); color: var(--wait); }
 .queue.is-waiting .dot { color: var(--wait); border-radius: 50%; box-shadow: 0 0 8px var(--wait); animation: pulse 1.4s ease-in-out infinite; }
@@ -194,6 +197,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 /* How it works: one strip, three linked steps, folded away once read */
 .how summary { padding: var(--s3) var(--s4); font: 600 var(--micro)/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
 .how summary:hover { color: var(--ink); }
+.how summary:focus-visible { outline-offset: -3px; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .step { position: relative; display: flex; align-items: flex-start; gap: var(--s3); min-width: 0; padding: var(--s3) var(--s6); }
 .step + .step { border-left: 1px solid var(--line); }
@@ -201,6 +205,16 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .step b { flex: none; font: 600 12px/1.7 var(--mono); letter-spacing: 0.08em; color: var(--accent); }
 .step strong { display: block; font: 600 14px/1.3 var(--display); }
 .step span { font-size: var(--small); line-height: 1.4; color: var(--muted); }
+.path { padding: var(--s4); border-top: 1px solid var(--line); }
+.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); margin: var(--s3) 0 0; padding: 0; list-style: none; counter-reset: stage; }
+.stage { position: relative; min-width: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 8px; }
+.stage + .stage::before { content: '→'; position: absolute; left: calc(-1 * var(--s4)); top: 50%; width: var(--s4); transform: translateY(-50%); text-align: center; color: var(--muted); }
+.stage.is-ai { border-color: var(--accent); background: var(--accent-soft); }
+.stage strong { display: block; font: 600 14px/1.3 var(--display); }
+.stage span { display: block; margin-top: 2px; font-size: var(--small); line-height: 1.4; color: var(--muted); }
+.why { margin-top: var(--s4); max-width: 72ch; }
+.why strong { font: 600 14px/1.3 var(--display); }
+.why p { margin: var(--s1) 0 0; font-size: var(--small); line-height: 1.5; color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 2px var(--s6); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .legend b { margin-right: var(--s2); color: var(--ink); }
 
@@ -271,7 +285,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .imp:last-child { padding-bottom: 0; }
 .imp-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
 .imp-title { font: 600 15px/1.25 var(--display); overflow-wrap: anywhere; }
-.imp > p, .entry > p { font-size: var(--small); line-height: 1.45; color: var(--muted); max-width: 80ch; }
+.imp > p, .entry > p { overflow-wrap: anywhere; font-size: var(--small); line-height: 1.45; color: var(--muted); max-width: 80ch; }
 .entry { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); padding: var(--s4) var(--s6); }
 .where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); }
 .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); max-width: 760px; }
@@ -299,7 +313,7 @@ dialog::backdrop { background: var(--scrim); }
 .box img { max-width: 100%; max-height: calc(100dvh - 110px); border: 1px solid var(--line-strong); border-radius: var(--radius-control); box-shadow: 0 0 40px var(--glow); }
 .confirm { width: min(440px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--overlay); box-shadow: 0 0 40px var(--glow); }
 .confirm-in { display: flex; flex-direction: column; gap: var(--s3); padding: 20px; }
-.confirm h2 { font-size: 16px; letter-spacing: 0.03em; text-transform: none; }
+.confirm h2 { overflow-wrap: anywhere; font-size: 16px; letter-spacing: 0.03em; text-transform: none; }
 .confirm p { font-size: var(--small); color: var(--muted); }
 .confirm .actions { justify-content: flex-end; margin-top: var(--s2); }
 .toast { position: fixed; left: 50%; bottom: calc(var(--s6) + env(safe-area-inset-bottom, 0px)); z-index: 400; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); width: max-content; max-width: min(560px, calc(100vw - 32px)); padding: var(--s2) var(--s2) var(--s2) var(--s4); border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--overlay); font-size: var(--small); box-shadow: 0 0 24px var(--glow); }
@@ -319,7 +333,8 @@ dialog::backdrop { background: var(--scrim); }
   .orb { width: 44px; height: 44px; }
   .tabs .in { gap: 0; padding-inline: var(--s1); }
   .tab { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: var(--s1); min-width: 0; padding: var(--s3); font-size: 12px; letter-spacing: 0.04em; }
-  .steps { grid-template-columns: 1fr; }
+  .steps, .stages { grid-template-columns: 1fr; }
+  .stage + .stage::before { content: '↓'; left: 50%; top: calc(-1 * var(--s4)); width: auto; transform: translate(-50%, -2px); }
   .step + .step { border-left: 0; border-top: 1px solid var(--line); }
   .step + .step::before { display: none; }
   .tiles { grid-template-columns: 1fr; }
@@ -333,10 +348,14 @@ dialog::backdrop { background: var(--scrim); }
   .group, .entry { padding-inline: var(--s4); }
   .icon::after { display: none; }
 }
-/* The header keeps moving whatever the device says about motion: it is the page's one decoration, and stopped
-   it reads as broken (the scan line freezes as a slab over the title). The rest of the page holds still when asked */
+/* The header moves unless the device asks for less motion. Then its scan line and beam are taken away rather than
+   frozen (stopped, the scan line reads as a slab over the title), and the title and readout hold still */
 @media (prefers-reduced-motion: no-preference) { dialog[open], dialog[open]::backdrop, .toast { animation: fade var(--enter) var(--ease-out); } }
-@media (prefers-reduced-motion: reduce) { .tabs *, .page *, .page *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .tabs *, .page *, .page *::after { animation: none !important; transition: none !important; }
+  .deck .fx-scan, .deck .fx-beam { display: none; }
+  .deck *, .deck *::before, .deck *::after { animation: none !important; }
+}
 
 /* Skins: the same page in other clothes, chosen in the header and kept in this browser. Daylight and Terminal
    change only the tokens. Claude also drops the deck's HUD for the plain, warm look of a Claude app, and is the
@@ -448,7 +467,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
   <span class="fx fx-grid" aria-hidden="true"></span><span class="fx fx-scan" aria-hidden="true"></span><span class="fx fx-corners" aria-hidden="true"></span><span class="fx fx-beam" aria-hidden="true"></span>
   <div class="brand" id="home">
     <svg class="orb" id="orb" viewBox="0 0 52 52" aria-hidden="true"><circle class="orb-track" cx="26" cy="26" r="24"/><circle class="orb-arc" id="orb-arc" cx="26" cy="26" r="24" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 26 26)"/><circle class="orb-ring2" cx="26" cy="26" r="20"/><path class="orb-sweep" d="M26 26 L26 10 A16 16 0 0 1 39.86 18 Z"/><circle class="orb-ring" cx="26" cy="26" r="16"/><circle class="orb-ping" cx="26" cy="26" r="8"/><circle class="orb-core" cx="26" cy="26" r="8"/></svg>
-    <div class="brand-text"><span class="eyebrow" aria-hidden="true"><span class="eb-pre">AI experimental // </span><span id="readout">Auto improve</span><i class="caret"></i></span><h1 id="title" data-text="Self Improve" aria-label="Self Improve">Self Improve</h1></div>
+    <div class="brand-text"><span class="eyebrow" aria-hidden="true"><span class="eb-pre">Self-improvement cherry picker // </span><span id="readout">Auto improve</span><i class="caret"></i></span><h1 id="title" data-text="AI Playground" aria-label="AI Playground">AI Playground</h1></div>
   </div>
   <div class="status">
     <span class="busy" id="busy" hidden><span class="dot" aria-hidden="true"></span>Claude is working</span>
@@ -478,15 +497,28 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
       <summary>How it works</summary>
       <ol class="steps">
         <li class="step"><b>01</b><div><strong>Pick a mode</strong><span>Set each app to Cherry-pick or Immediate.</span></div></li>
-        <li class="step"><b>02</b><div><strong>Claude improves a copy</strong><span>A private “AI experimental” copy, as often as every hour, within the token budget you set.</span></div></li>
-        <li class="step"><b>03</b><div><strong>It goes live your way</strong><span>Cherry-pick: you add the ones you like. Immediate: they go live by themselves.</span></div></li>
+        <li class="step"><b>02</b><div><strong>Claude improves its playground</strong><span>A private copy of your app, as often as every hour, within the token budget you set. Your app is never touched.</span></div></li>
+        <li class="step"><b>03</b><div><strong>It goes live your way</strong><span>Cherry-pick: you move the ones you like into dev, UAT or prod. Immediate: they go live by themselves.</span></div></li>
       </ol>
-      <p class="legend"><span><b>Off</b>Claude leaves it alone.</span><span><b>Cherry-pick</b>Claude improves a private copy; you choose what goes live.</span><span><b>Immediate</b>Each new improvement goes straight into the live app.</span></p>
+      <section class="path" aria-labelledby="path-h">
+        <h3 class="label" id="path-h">Where a change goes</h3>
+        <ol class="stages">
+          <li class="stage is-ai"><strong>AI playground</strong><span>Claude’s own copy. It tries ideas there on its own, with nobody waiting. Most stay there.</span></li>
+          <li class="stage"><strong>Dev</strong><span>Your workbench. Only the changes you picked, to try together and fix up.</span></li>
+          <li class="stage"><strong>UAT</strong><span>The rehearsal. People check it works for them before it ships.</span></li>
+          <li class="stage"><strong>Prod</strong><span>The live app everyone uses.</span></li>
+        </ol>
+        <div class="why">
+          <strong>Why a playground before dev?</strong>
+          <p>Dev should only hold work you chose. Claude makes new ideas every hour, some great and some not, and pouring them all into dev would bury your own work and leave you sorting out which change broke what. The playground keeps every experiment in a copy of its own, so you can look at each one with before and after pictures and throw any away at no cost. Nothing leaves it until you cherry-pick it, so every change in dev is one you meant to make.</p>
+        </div>
+      </section>
+      <p class="legend"><span><b>Off</b>Claude leaves it alone.</span><span><b>Cherry-pick</b>Claude improves its playground; you choose what goes to dev, UAT and prod.</span><span><b>Immediate</b>Each new improvement skips dev and UAT and goes straight into prod.</span></p>
     </details>
 
     <section class="import" id="import" aria-labelledby="import-h" hidden>
       <div class="import-head"><h3 class="name" id="import-h">Add a website that wasn’t made with Claude</h3><button class="btn quiet" data-act="import-close">Close</button></div>
-      <p class="note">Drop in everything the site is made of: pages, styles, scripts, images and fonts. Claude rebuilds it as a private Claude artifact, which becomes your live version, makes its “AI experimental” copy and starts it on Cherry-pick. Parts that run on a server, such as PHP, databases and form handlers, can’t come across.</p>
+      <p class="note">Drop in everything the site is made of: pages, styles, scripts, images and fonts. Claude rebuilds it as a private Claude artifact, which becomes your live version, makes its AI playground and starts it on Cherry-pick. Parts that run on a server, such as PHP, databases and form handlers, can’t come across.</p>
       <div class="field">
         <span class="cap" id="drop-label">Site files</span>
         <div class="drop" id="drop" role="group" aria-labelledby="drop-label">
@@ -618,6 +650,8 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
   const safeUrl = url => (/^https:\/\//.test(url || '') ? url : '')
   const size = n => (n < 1024 ? n + ' B' : n < MB ? Math.round(n / 1024) + ' KB' : (n / MB).toFixed(1) + ' MB')
   const impsOf = appId => [...state.imps.values()].filter(i => i.app_id === appId).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+  const own = (table, key, fallback) => (typeof key === 'string' && Object.hasOwn(table, key) ? table[key] : fallback)
+  const isAsset = id => typeof id === 'string' && /^[0-9a-f]{32}$/.test(id)
   const isLive = i => i.live === 'in'
   const isWaiting = i => !i.skipped && !isLive(i)
   const queued = () => [...state.reqs.values()].filter(r => r.state === 'queued' || r.state === 'working')
@@ -630,8 +664,10 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
   const draw = (id, html) => { if (drawn.get(id) !== html) { drawn.set(id, html); $(id).innerHTML = html } }
   // Where the keyboard is, said so that the same control can be found again once its list has been redrawn.
   const KEYS = ['app', 'imp', 'import', 'mode', 'target', 'f', 'src']
+  let heldNear = ''
   const keep = () => {
     const el = document.activeElement
+    heldNear = el?.closest?.('[id^="app-"], [id^="row-"]')?.id || ''
     if (!el || el === document.body || el.closest('dialog')) return ''
     if (el.id) return '#' + CSS.escape(el.id)
     const panel = el.closest('[role="tabpanel"]')
@@ -639,7 +675,13 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
   }
   const isAdrift = () => !document.activeElement || document.activeElement === document.body
   // A control that has gone, such as the Skip of an improvement just skipped, hands the keyboard to the tab it was under.
-  const refocus = key => { if (key && isAdrift()) (document.querySelector(key) || $('tab-' + state.tab)).focus({ preventScroll: true }) }
+  const refocus = key => {
+    if (!key || !isAdrift()) return
+    const near = heldNear ? document.getElementById(heldNear) : null
+    const to = document.querySelector(key) || near?.querySelector('h3[tabindex], .name[tabindex]') || near || $('tab-' + state.tab)
+    if (to === near && !near.hasAttribute('tabindex')) near.tabIndex = -1
+    to.focus({ preventScroll: true })
+  }
   const focusOn = selector => document.querySelector(selector)?.focus({ preventScroll: true })
 
   const modePicker = app => {
@@ -659,7 +701,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     return `<label class="field"><span class="cap">Runs</span><select id="cadence-${esc(app.id)}" data-act="cadence" data-app="${esc(app.id)}" aria-label="Runs, for ${esc(app.title)}">${CADENCES.map(([v, t]) => `<option value="${v}" ${(app.cadence || 'daily') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="field"><span class="cap">Budget for each run</span><select id="budget-${esc(app.id)}" data-act="budget" data-app="${esc(app.id)}" aria-label="Budget for each run, for ${esc(app.title)}">${budgets.map(([v, t]) => `<option value="${v}" ${budget === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`
   }
-  const runner = (app, look) => `<button class="btn ${look}" data-act="improve" data-app="${esc(app.id)}" ${isBusy(app) ? 'disabled aria-busy="true"' : ''}>${app.status === 'working' ? 'Working…' : app.status === 'queued' ? 'Queued…' : 'Improve now'}</button>`
+  const runner = (app, look) => `<button class="btn ${look}" data-act="improve" data-app="${esc(app.id)}" ${isBusy(app) ? 'aria-disabled="true" aria-busy="true"' : ''}>${app.status === 'working' ? 'Working…' : app.status === 'queued' ? 'Queued…' : 'Improve now'}</button>`
 
   // Tab one: every app as a row with its settings.
   const opener = app => {
@@ -679,7 +721,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     const isOn = modeOf(app) !== 'off'
     const last = mine[0]
     let meta = 'On, no runs yet'
-    let note = FIRST_RUN[app.cadence] || FIRST_RUN.daily
+    let note = own(FIRST_RUN, app.cadence, FIRST_RUN.daily)
     if (app.status === 'working') { meta = 'Working'; note = 'Claude is improving its copy now.' }
     else if (app.status === 'queued') { meta = 'Queued'; note = 'Waiting for Claude to start.' }
     else if (last) { meta = `Improved ${ago(last.created_at)}`; note = `<b>${esc(last.title)}.</b>${last.summary ? ' ' + esc(last.summary) : ''}` }
@@ -746,30 +788,47 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     const says = `${kind === 'after' ? 'After' : 'Before'}: ${esc(title)}`
     return `<figure class="shot ${kind}"><figcaption>${kind === 'after' ? 'After' : 'Before'}</figcaption><button data-act="zoom" data-src="/_blob/${esc(id)}" data-key="${kind === 'after' ? esc(key) : ''}" data-alt="${says}" aria-label="Enlarge the ${kind} screenshot of ${esc(title)}"><img loading="lazy" src="/_blob/${esc(id)}" alt="${says}">${kind === 'after' ? `<span class="marks" data-key="${esc(key)}">${boxed(key)}</span>` : ''}</button></figure>`
   }
-  const shots = i => {
-    if (!(i.before_asset && i.after_asset)) return ''
-    const key = `${i.before_asset}|${i.after_asset}`
-    if (!found.has(key)) {
+  const marking = 'IntersectionObserver' in window ? new IntersectionObserver(seen => {
+    for (const one of seen) {
+      if (!one.isIntersecting) continue
+      marking.unobserve(one.target)
+      const key = one.target.dataset.key
+      if (found.has(key)) continue
       found.set(key, [])
-      findMarks(i.before_asset, i.after_asset).then(marks => { found.set(key, marks); redraw() }).catch(() => undefined)
+      const [before, after] = key.split('|')
+      findMarks(before, after).then(marks => { found.set(key, marks); redraw() }).catch(() => undefined)
     }
+  }, { rootMargin: '200px' }) : null
+  const watchMarks = () => { if (marking) for (const el of document.querySelectorAll('.shots .marks[data-key]')) if (!found.has(el.dataset.key)) marking.observe(el) }
+  const shots = i => {
+    if (!(isAsset(i.before_asset) && isAsset(i.after_asset))) return ''
+    const key = `${i.before_asset}|${i.after_asset}`
     return `<div class="shots">${shot('before', i.before_asset, i.title, key)}${shot('after', i.after_asset, i.title, key)}</div>`
   }
   // What kind of improvement it is and where it stands, as a line of plain words.
   const tagLine = parts => `<p class="tags">${parts.filter(Boolean).join('<span class="tag" aria-hidden="true">·</span>')}</p>`
   const empty = (title, text, actions) => `<div class="empty"><strong>${title}</strong><p>${text}</p>${actions ? `<div class="actions">${actions}</div>` : ''}</div>`
 
-  // An improvement that is not live yet, with where it can go.
+  // An improvement that is not live yet, with where it can go: dev, then UAT, then prod (the live app).
+  // An improvement from before UAT existed has no uat field, which counts as not in UAT.
+  const where = (i, stage) => i[stage] || 'no'
+  const STAGES = [['dev', 'dev'], ['uat', 'UAT'], ['live', 'prod']]
+  const isTaken = i => [...state.reqs.values()].some(r => r.improvement_id === i.id && r.state === 'working')
   const improvement = i => {
-    const adding = i.dev === 'adding' || i.live === 'adding'
+    const adding = STAGES.some(([k]) => where(i, k) === 'adding')
+    const taken = adding && isTaken(i)
+    const isIn = STAGES.filter(([k]) => k !== 'live' && where(i, k) === 'in').map(([, name]) => `<span class="tag on">In ${name}</span>`)
+    // The next stage it has not reached is the main action; prod is always on offer.
+    const next = (STAGES.find(([k]) => where(i, k) === 'no') || STAGES[2])[0]
+    const stageButton = ([k, name]) => where(i, k) === 'in' ? '' :
+      `<button class="btn ${k === next ? 'go' : ''}" data-act="add" data-target="${k}" data-imp="${esc(i.id)}" ${where(i, k) === 'adding' ? 'aria-disabled="true" aria-busy="true"' : ''}>${where(i, k) === 'adding' ? `Adding to ${name}…` : `Add to ${name}`}</button>`
     return `<div class="imp">
-      <div class="imp-head"><h4 class="imp-title">${esc(i.title)}</h4>${tagLine([`<span class="tag">${esc(CATS[i.category] || 'UI')}</span>`, i.dev === 'in' ? `<span class="tag on">In dev</span>` : '', adding ? `<span class="tag wait">Waiting for Claude</span>` : ''])}</div>
+      <div class="imp-head"><h4 class="imp-title">${esc(i.title)}</h4>${tagLine([`<span class="tag">${esc(own(CATS, i.category, 'UI'))}</span>`, ...isIn, adding ? `<span class="tag wait">${taken ? 'Claude is adding it' : 'Waiting for Claude'}</span>` : ''])}</div>
       ${i.summary ? `<p>${esc(i.summary)}</p>` : ''}
       ${shots(i)}
       <div class="actions">
-        <button class="btn go" data-act="add" data-target="live" data-imp="${esc(i.id)}" ${i.live === 'adding' ? 'disabled aria-busy="true"' : ''}>${i.live === 'adding' ? 'Adding to live…' : 'Add to live'}</button>
-        ${i.dev === 'in' ? '' : `<button class="btn" data-act="add" data-target="dev" data-imp="${esc(i.id)}" ${i.dev === 'adding' ? 'disabled aria-busy="true"' : ''}>${i.dev === 'adding' ? 'Adding to dev…' : 'Add to dev'}</button>`}
-        ${adding ? `<button class="btn quiet" data-act="cancel" data-imp="${esc(i.id)}">Cancel</button>` : `<button class="btn quiet" data-act="skip" data-imp="${esc(i.id)}">Skip</button>`}
+        ${STAGES.map(stageButton).join('')}
+        ${taken ? '' : adding ? `<button class="btn quiet" data-act="cancel" data-imp="${esc(i.id)}">Cancel</button>` : `<button class="btn quiet" data-act="skip" data-imp="${esc(i.id)}">Skip</button>`}
       </div>
     </div>`
   }
@@ -784,7 +843,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     const link = (url, text, none) => (safeUrl(url) ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">${text}<span aria-hidden="true">&nbsp;↗</span></a>` : none ? `<span class="tag">${none}</span>` : '')
     const spent = Number.isFinite(app.last_run_made) ? `: ${app.last_run_made} made${app.last_run_tokens > 0 ? `, about ${thousands(app.last_run_tokens)} tokens (${cost(app.last_run_tokens)})` : ''}${app.last_run_stopped === 'budget' ? ', stopped at the budget' : ''}` : ''
     const status = app.status === 'working' ? 'Claude is improving it now.' : app.status === 'queued' ? 'Waiting for Claude to start.' : app.last_run_at ? `Last run ${ago(app.last_run_at)}${spent}.` : 'Not run yet.'
-    const setting = mode === 'off' ? 'Auto improve is off.' : `${MODES.find(m => m[0] === mode)[1]}, ${RUNS[app.cadence] || RUNS.daily}.`
+    const setting = mode === 'off' ? 'Auto improve is off.' : `${MODES.find(m => m[0] === mode)[1]}, ${own(RUNS, app.cadence, RUNS.daily)}.`
     const change = `<button class="btn quiet" data-act="settings" data-app="${esc(app.id)}">Change mode</button>`
     const nothing = isBusy(app)
       ? empty('Nothing waiting yet', 'Claude is working on this app. Its improvements appear here as they are made.', '')
@@ -798,7 +857,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
         <div class="head-text"><h3 class="name" id="app-h-${esc(app.id)}" tabindex="-1">${esc(app.title)}</h3><p class="note">${esc(setting)} ${esc(status)}</p></div>
         <div class="head-acts">${waiting.length ? runner(app, '') : ''}${change}</div>
       </div>
-      <div class="links">${link(app.url, 'Open live', '')}${link(app.dev_url, 'Open dev', 'Dev copy not made yet')}${link(app.experimental_url, 'Open AI experimental', 'AI experimental copy not made yet')}</div>
+      <div class="links">${link(app.experimental_url, 'Open AI playground', 'AI playground not made yet')}${link(app.dev_url, 'Open dev', 'Dev copy not made yet')}${link(app.uat_url, 'Open UAT', 'UAT copy not made yet')}${link(app.url, 'Open prod', '')}</div>
       <div class="imps">
         <p class="label">To cherry-pick <b>${waiting.length}</b></p>
         ${waiting.length ? waiting.map(improvement).join('') : nothing}
@@ -815,7 +874,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     const app = state.apps.get(i.app_id)
     const when = i.applied_at ? `put live ${ago(i.applied_at)}` : `made ${ago(i.created_at)}`
     return `<article class="item entry">
-      <div class="imp-head"><h3 class="imp-title">${esc(i.title)}</h3>${tagLine([`<span class="tag">${esc(CATS[i.category] || 'UI')}</span>`, `<span class="tag">${wasAuto(i) ? 'Automatic' : 'Cherry-picked'}</span>`])}</div>
+      <div class="imp-head"><h3 class="imp-title">${esc(i.title)}</h3>${tagLine([`<span class="tag">${esc(own(CATS, i.category, 'UI'))}</span>`, `<span class="tag">${wasAuto(i) ? 'Automatic' : 'Cherry-picked'}</span>`])}</div>
       <p class="where">${app ? `<button class="link" data-act="focus" data-app="${esc(app.id)}" data-imp="${esc(i.id)}" aria-label="View improvements for ${esc(app.title)}">${esc(app.title)}</button>` : ''}<span>${esc(when)}</span></p>
       ${i.summary ? `<p>${esc(i.summary)}</p>` : ''}
       ${shots(i)}
@@ -898,19 +957,21 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
       ? ['Your apps can’t be shown here', 'Open this page in Claude while signed in to see and change them.', false]
       : state.lost
         ? ['Connection lost', 'What you see may be out of date. Reload the page to carry on.', true]
-        : null
+        : state.unreached
+          ? [state.loaded ? 'Can’t reach your data right now' : 'Can’t reach your data yet', state.loaded ? 'Still trying. What you see may be out of date.' : 'Still trying. Your apps appear here as soon as it answers.', false]
+          : null
     $('banner').hidden = banner === null
     if (banner) { draw('banner-title', banner[0]); draw('banner-text', banner[1]); $('banner-go').hidden = !banner[2] }
 
-    const newest = all.slice().sort((a, b) => String(liveAt(b)).localeCompare(String(liveAt(a))))[0]
+    const newest = all.filter(i => !i.skipped || isLive(i)).sort((a, b) => String(liveAt(b)).localeCompare(String(liveAt(a))))[0]
     $('queue').hidden = waiting.length === 0 && !newest
     $('queue').classList.toggle('is-waiting', waiting.length > 0)
     draw(
       'queue-text',
       waiting.length > 0
-        ? `${plural(waiting.length, 'request')} waiting for Claude. It picks them up in the chat where you typed /improve, or at the next hourly run.`
+        ? `${plural(waiting.length, 'request')} waiting for Claude. It picks them up in the chat where you typed /playground, or at the next hourly run.`
         : newest
-          ? `Latest: <b>${esc(newest.title)}</b> in ${esc(state.apps.get(newest.app_id)?.title || 'an app')} ${isLive(newest) ? (wasAuto(newest) ? 'went live by itself' : 'was added to its live version') : 'is ready to cherry-pick'}, ${esc(ago(liveAt(newest)))}.`
+          ? `Latest: <b>${esc(newest.title)}</b> in ${esc(state.apps.get(newest.app_id)?.title || 'an app')} ${isLive(newest) ? (wasAuto(newest) ? 'went live by itself' : 'was added to its live version') : 'is ready to cherry-pick'}<span aria-hidden="true">, ${esc(ago(liveAt(newest)))}</span>.`
           : '',
     )
     tick()
@@ -921,7 +982,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
       !state.loaded
         ? loading
         : apps.length === 0
-          ? `<div class="list">${empty('No apps listed yet', 'Self Improve works on your Claude artifacts. Refresh the list to bring them in, or add a website that wasn’t made with Claude.', `<button class="btn go" data-act="refresh">Refresh list</button><button class="btn" data-act="import-open">Add a website</button>`)}</div>`
+          ? `<div class="list">${empty('No apps listed yet', 'AI Playground works on your Claude artifacts. Refresh the list to bring them in, or add a website that wasn’t made with Claude.', `<button class="btn go" data-act="refresh">Refresh list</button><button class="btn" data-act="import-open">Add a website</button>`)}</div>`
           : `${on.length ? `<section class="sec"><h3 class="label">Switched on <b>${on.length}</b></h3><div class="list">${on.map(appRow).join('')}</div></section>` : ''}${
               off.length ? `<section class="sec"><h3 class="label">${on.length ? 'Off' : 'Your apps'} <b>${off.length}</b></h3>${on.length ? '' : `<p class="note">Nothing is switched on yet. Set an app to Cherry-pick or Immediate and Claude starts on it.</p>`}<div class="list tiles">${off.map(appRow).join('')}</div></section>` : ''
             }`,
@@ -964,13 +1025,12 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
 
     const isRefreshing = waiting.some(r => r.kind === 'refresh')
     for (const b of document.querySelectorAll('[data-act="refresh"]')) {
-      b.disabled = isRefreshing
       b.textContent = isRefreshing ? 'Refreshing…' : 'Refresh list'
-      if (isRefreshing) b.setAttribute('aria-busy', 'true')
-      else b.removeAttribute('aria-busy')
+      for (const attr of ['aria-busy', 'aria-disabled']) isRefreshing ? b.setAttribute(attr, 'true') : b.removeAttribute(attr)
     }
     for (const b of document.querySelectorAll('[data-act="marks-toggle"]')) b.textContent = state.marks ? 'Hide change boxes' : 'Show change boxes'
     redraw()
+    watchMarks()
     for (const tab of TABS) {
       $('tab-' + tab).setAttribute('aria-selected', String(state.tab === tab))
       $('tab-' + tab).tabIndex = state.tab === tab ? 0 : -1
@@ -996,8 +1056,8 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
   const NOISE = 'X#/<>01_=+'
   let isDecoding = false
   const decode = () => {
-    // The Claude skin's title holds still.
-    if (isDecoding || skinNow() === 'claude') return
+    // The Claude skin's title holds still, and so does every title where less motion is asked for.
+    if (isDecoding || skinNow() === 'claude' || isCalm()) return
     isDecoding = true
     const el = $('title')
     const text = el.dataset.text
@@ -1027,6 +1087,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
   }
   // It types one, holds it, wipes it and types the next.
   const narrate = () => {
+    if (isCalm()) return
     const el = $('readout')
     let at = 0
     const write = (text, n) => {
@@ -1084,10 +1145,21 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     $('toast').hidden = false
     if (!error) toastTimer = setTimeout(() => { $('toast').hidden = true }, 6000)
   }
-  const fail = e => notify(e && e.code === 'invalid_argument' ? 'Only the owner of this page can change it. Open your own dashboard to make changes.' : 'That change wasn’t saved. Check your connection and try again.', e || new Error('unknown'))
+  const FAILS = {
+    invalid_argument: 'That change wasn’t saved. Only the owner of this page can change it, or what you changed has just been removed. Reload to see the latest.',
+    transform_error: 'That change wasn’t saved. Reload the page and try again.',
+    quota_exceeded: 'Your dashboard is full. Claude clears out finished requests at its next run; try again after that.',
+    resource_exhausted: 'Too many changes at once. Wait a moment and try again.',
+    revoked: 'This page can’t save changes any more. Reload it in Claude.',
+    not_granted: 'This page can’t save changes here. Open it in Claude.',
+    capability_disabled: 'This page can’t save changes here. Open it in Claude.',
+    capability_removed: 'This page can’t save changes here. Open it in Claude.',
+  }
+  const fail = e => notify(own(FAILS, e?.code, 'That change wasn’t saved. Check your connection and try again.'), e || new Error('unknown'))
   const request = body => db.collection('requests').add({ state: 'queued', created_at: now(), ...body })
   const clearRequests = async impId => {
-    for (const r of state.reqs.values()) if (r.improvement_id === impId && r.state === 'queued') await db.doc('requests/' + r.id).delete()
+    const snap = await db.collection('requests').where('improvement_id', '==', impId).where('state', '==', 'queued').get()
+    for (const d of snap.docs) await db.doc('requests/' + d.id).delete()
   }
   const setMode = (app, mode) => db.doc('apps/' + app.id).update({ mode, auto: mode !== 'off', updated_at: now() })
 
@@ -1193,12 +1265,14 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     state.staged = []
     state.left = []
     $('import-name').value = ''
-    say(`Uploaded ${plural(files.length, 'file')}. Claude rebuilds “${name}” in the chat where you typed /improve, or at the next hourly run.`)
+    say(`Uploaded ${plural(files.length, 'file')}. Claude rebuilds “${name}” in the chat where you typed /playground, or at the next hourly run.`)
     render()
   }
 
+  const pending = new Set()
   const act = async el => {
     const a = el.dataset.act
+    if (el.getAttribute('aria-disabled') === 'true') return
     if (a === 'close-box') return $('box').close()
     if (a === 'zoom') {
       $('box-img').src = el.dataset.src
@@ -1228,6 +1302,9 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     if (a === 'import-go') return state.busy ? undefined : importGo()
     if (a === 'confirm-no') return $('confirm').close()
     if (!db) return
+    const once = `${a}:${el.dataset.app || ''}:${el.dataset.imp || ''}:${el.dataset.target || ''}`
+    if (pending.has(once)) return
+    pending.add(once)
     try {
       if (a === 'refresh') return void (queued().some(r => r.kind === 'refresh') || (await request({ kind: 'refresh' })))
       const app = state.apps.get(el.dataset.app)
@@ -1246,16 +1323,18 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
         await setMode(app, 'immediate')
       }
       if (a === 'improve' && app && !isBusy(app)) {
-        await db.doc('apps/' + app.id).update({ status: 'queued', updated_at: now() })
         await request({ kind: 'improve', app_id: app.id })
+        await db.doc('apps/' + app.id).update({ status: 'queued', updated_at: now() })
       }
-      if (a === 'add' && imp && imp[el.dataset.target] === 'no') {
-        await db.doc('improvements/' + imp.id).update({ [el.dataset.target]: 'adding' })
+      if (a === 'add' && imp && STAGES.some(([k]) => k === el.dataset.target) && where(imp, el.dataset.target) === 'no') {
         await request({ kind: 'add', target: el.dataset.target, app_id: imp.app_id, improvement_id: imp.id })
+        await db.doc('improvements/' + imp.id).update({ [el.dataset.target]: 'adding' })
       }
-      if (a === 'cancel' && imp) {
+      // Only the stages still being added go back, so a stage Claude has just put in stays in.
+      if (a === 'cancel' && imp && !isTaken(imp)) {
         await clearRequests(imp.id)
-        await db.doc('improvements/' + imp.id).update({ dev: imp.dev === 'adding' ? 'no' : imp.dev, live: imp.live === 'adding' ? 'no' : imp.live })
+        const back = Object.fromEntries(STAGES.filter(([k]) => where(imp, k) === 'adding').map(([k]) => [k, 'no']))
+        if (Object.keys(back).length) await db.doc('improvements/' + imp.id).update(back)
       }
       if (a === 'skip' && imp) await db.doc('improvements/' + imp.id).update({ skipped: true })
       if (a === 'unskip' && imp) await db.doc('improvements/' + imp.id).update({ skipped: false })
@@ -1278,7 +1357,7 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
         await db.doc('imports/' + gone.id).delete()
         notify(`Deleted the uploaded files for “${gone.name}”.`)
       }
-    } catch (e) { fail(e) }
+    } catch (e) { fail(e) } finally { pending.delete(once) }
   }
 
   document.addEventListener('click', e => {
@@ -1359,16 +1438,24 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     if (!state.busy) stage(await dropped(e))
   })
 
-  const listen = (name, into) =>
-    db.collection(name).limit(1000).onSnapshot(
+  const arrived = new Set()
+  const confirmed = new Set()
+  const broken = new Set()
+  const LISTS = ['apps', 'improvements', 'requests', 'imports', 'settings']
+  const linkNow = () => (broken.size ? 'offline' : confirmed.size === LISTS.length ? 'live' : 'connecting')
+  const listen = (name, query, into) =>
+    query.onSnapshot(
       snap => {
         into.clear()
         for (const d of snap.docs) into.set(d.id, { ...d.data(), id: d.id })
-        state.loaded = true
-        state.link = 'live'
+        arrived.add(name)
+        if (snap.metadata?.fromCache !== true) confirmed.add(name)
+        state.loaded = arrived.has('apps') && arrived.has('improvements')
+        if (confirmed.size === LISTS.length) state.unreached = false
+        state.link = linkNow()
         render()
       },
-      () => { state.link = 'offline'; state.lost = true; render() },
+      () => { broken.add(name); state.lost = true; state.unreached = false; state.link = linkNow(); render() },
     )
 
   const start = async () => {
@@ -1385,11 +1472,15 @@ try { const skin = localStorage.getItem('self-improve-skin'); if (skin && skin !
     setTimeout(() => { state.slow = true; if (!state.loaded) render() }, 100)
     db = await (window.claude?.use ? window.claude.use('db') : null)
     if (!db) { state.link = 'offline'; state.blocked = true; return render() }
-    listen('apps', state.apps)
-    listen('improvements', state.imps)
-    listen('requests', state.reqs)
-    listen('imports', state.imports)
-    listen('settings', state.settings)
+    // Requests only grow, so the page listens only to the ones still to do; the newest improvements and imports first.
+    // A runtime without filters or ordering gets the plain window; the page filters what it shows either way.
+    const narrowed = (name, shape, n) => { try { return shape(db.collection(name)).limit(n) } catch { return db.collection(name).limit(n) } }
+    listen('apps', db.collection('apps').limit(1000), state.apps)
+    listen('improvements', narrowed('improvements', c => c.orderBy('created_at', 'desc'), 1000), state.imps)
+    listen('requests', narrowed('requests', c => c.where('state', 'in', ['queued', 'working']), 500), state.reqs)
+    listen('imports', narrowed('imports', c => c.orderBy('created_at', 'desc'), 200), state.imports)
+    listen('settings', db.collection('settings').limit(50), state.settings)
+    setTimeout(() => { if (confirmed.size < LISTS.length && broken.size === 0) { state.unreached = true; render() } }, 10000)
     assets = await window.claude.use('assets')
     setInterval(render, 60000)
     setInterval(tick, 15000)

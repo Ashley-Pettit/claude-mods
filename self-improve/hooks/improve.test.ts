@@ -1,11 +1,12 @@
 import type { On } from 'claude-code'
+import type { Engine } from 'claude-code/testing'
 import { expect, mock, test } from 'claude-code/testing'
 
-import { routine, setup, work } from './brief'
+import { BRIEF_VERSION, routine, setup, work } from './brief'
 
 // The panel as the engine hands it to a ui.render hook.
 const PANE = {
-  title: 'Self improve',
+  title: 'AI Playground',
   isFocused: true,
   bodyColumns: 52,
   placement: 'dock',
@@ -72,7 +73,7 @@ test('the first /improve asks Claude to set the dashboard up, and the panel says
   const ran = host(on)
 
   const ui = await $.ui.mount(panel)
-  expect((await ui.find({ key: 'setup' }))?.text).toBe('Set up Self improve')
+  expect((await ui.find({ key: 'setup' }))?.text).toBe('Set up AI Playground')
 
   await $.command.run(IMPROVE)
   // Asked a moment after the command returns, not during it.
@@ -80,11 +81,11 @@ test('the first /improve asks Claude to set the dashboard up, and the panel says
   await clock.advance(250)
 
   expect(prompts).toHaveLength(1)
-  expect(prompts[0]).toMatch(/Self improve: set me up/)
+  expect(prompts[0]).toMatch(/AI Playground: set me up/)
   expect(prompts[0]).toMatch(/publish the file .*dashboard\/index\.html as a NEW private artifact/)
   expect(prompts[0]).toMatch(/capabilities \{"db": \{\}, "user": \{\}, "assets": \{\}\}/)
   expect(prompts[0]).toMatch(/mcp__self-improve__set_dashboard/)
-  expect(prompts[0]).toMatch(/taskId "self-improve", title "Self improve", cronExpression "7 \* \* \* \*"/)
+  expect(prompts[0]).toMatch(/taskId "self-improve", title "AI Playground", cronExpression "7 \* \* \* \*"/)
   expect(await ui.find({ type: 'Text', text: 'Claude is setting it up in the chat' })).toBeDefined()
   // No dashboard yet, so nothing is opened in the browser.
   expect(ran).toHaveLength(0)
@@ -129,7 +130,7 @@ test('where Claude cannot show the dashboard itself, /improve opens it in the br
 
 test('/improve shows the dashboard inside Claude, and requests pressed there are handed to Claude once', async ($, on) => {
   const clock = mock.clock(on)
-  mock.store(on, { dashboard: DASHBOARD })
+  mock.store(on, { dashboard: DASHBOARD, brief: BRIEF_VERSION })
   const prompts = session(on)
   const ran = host(on)
   const db = database(on)
@@ -167,7 +168,7 @@ test('/improve shows the dashboard inside Claude, and requests pressed there are
 
 test('where the panel cannot read the dashboard, nothing is sent by itself and Run requests asks Claude', async ($, on) => {
   const clock = mock.clock(on)
-  mock.store(on, { dashboard: DASHBOARD })
+  mock.store(on, { dashboard: DASHBOARD, brief: BRIEF_VERSION })
   const prompts = session(on)
   host(on)
   const db = database(on)
@@ -246,4 +247,191 @@ test('a cherry-pick changes one version only, and set-up never publishes a secon
   expect(first).toMatch(/If there is one, use it and publish nothing/)
   expect(first).toMatch(/DASHBOARD_URL replaced by the dashboard's url everywhere/)
   expect(first).toMatch(/Never delete a document, and never change auto/)
+})
+
+test('after an update, the first /improve brings the hourly task up to date, once', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on, { dashboard: DASHBOARD })
+  const prompts = session(on)
+  host(on)
+  database(on)
+  viewer(on)
+
+  await $.command.run(IMPROVE)
+  await clock.advance(250)
+  expect(prompts).toHaveLength(1)
+  expect(prompts[0]).toMatch(/bring my dashboard and its scheduled task up to date/)
+  expect(prompts[0]).toMatch(/action "publish", url https:\/\/claude\.ai\/artifact\/DDDDDDDDDDDDDDDDDDDDDD/)
+  expect(prompts[0]).toMatch(/Leave capabilities out/)
+  expect(prompts[0]).toMatch(/never publish a new dashboard/)
+  expect(prompts[0]).toMatch(/update_scheduled_task/)
+  expect(prompts[0]).toMatch(/target "uat"/)
+  expect(prompts[0]).toMatch(/https:\/\/claude\.ai\/artifact\/DDDDDDDDDDDDDDDDDDDDDD/)
+  expect(prompts[0]).not.toMatch(/DASHBOARD_URL/)
+
+  await $.command.run(IMPROVE)
+  await clock.advance(250)
+  expect(prompts.filter(p => /bring my dashboard and its scheduled task up to date/.test(p))).toHaveLength(1)
+})
+
+test('a run makes it better without asking, and a change can go to dev, UAT or prod', () => {
+  const asked = routine(DASHBOARD, PLACES)
+  expect(asked).toMatch(/make it better, don't ask me how/)
+  expect(asked).toMatch(/never stop to ask me a question/)
+  expect(asked).toMatch(/target \("dev", "uat" or "live"\)/)
+  expect(asked).toMatch(/target "uat": the same as dev, with the app's uat_url artifact and the title followed by " · UAT"/)
+  expect(asked).toMatch(/never touch dev or the live version/)
+  expect(asked).toMatch(/dev "no", uat "no", live "no"/)
+  expect(asked).toMatch(/delete every request in state "done" or "failed" whose created_at is more than 7 days ago/)
+  expect(asked).toMatch(/"· AI experimental", " · Dev" or " · UAT"|" · AI experimental", " · Dev" or " · UAT"/)
+})
+
+// Stands for the engine running the turn that answers what the panel asked.
+const engine = (on: On) => {
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+  on('session.start', ($, e) => ({ cwd: e.cwd }))
+  on('command.register', () => ({ value: { command: 'improve' } }) as never)
+  on('tool.register', () => ({ value: {} }) as never)
+}
+const turn = async ($: Engine, text: string, id: string, isAborted = false) => {
+  await $.turn.start({ text, turnId: id } as never)
+  await $.turn.complete({ answer: '', durationMs: 1000, isAborted, turnId: id, reason: isAborted ? 'aborted' : 'completed' } as never)
+}
+
+test('once Claude has answered, requests its turn left are not handed over again until more arrive', async ($, on) => {
+  engine(on)
+  const clock = mock.clock(on)
+  mock.store(on, { dashboard: DASHBOARD, brief: BRIEF_VERSION })
+  const prompts = session(on)
+  host(on)
+  const db = database(on)
+  viewer(on)
+
+  const ui = await $.ui.mount(panel)
+  await $.command.run(IMPROVE)
+  db.queued = 2
+  await clock.advance(30_000)
+  expect(prompts).toHaveLength(1)
+
+  // Claude's turn ends with both still queued (it could not do them): the panel stops waiting at once...
+  await turn($, prompts[0]!, 't1')
+  expect(await ui.find({ key: 'stop-waiting' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: '2 requests waiting for Claude.' })).toBeDefined()
+  // ...and does not hand the same two over again on every look.
+  await clock.advance(5 * 30_000)
+  expect(prompts).toHaveLength(1)
+
+  // A new one is pressed: that is handed over.
+  db.queued = 3
+  await clock.advance(30_000)
+  expect(prompts).toHaveLength(2)
+})
+
+test('Run requests pressed twice asks Claude once', async ($, on) => {
+  mock.clock(on)
+  mock.store(on, { dashboard: DASHBOARD, brief: BRIEF_VERSION })
+  const prompts = session(on)
+  host(on)
+  database(on).isDown = true
+  viewer(on)
+
+  const ui = await $.ui.mount(panel)
+  await $.command.run(IMPROVE)
+  await ui.press({ key: 'run' })
+  await ui.press({ key: 'run' })
+  expect(prompts).toHaveLength(1)
+})
+
+test('a set-up turn that ends without a dashboard puts the Set up button back', async ($, on) => {
+  engine(on)
+  const clock = mock.clock(on)
+  mock.store(on)
+  const prompts = session(on)
+  host(on)
+
+  const ui = await $.ui.mount(panel)
+  await ui.press({ key: 'setup' })
+  expect(prompts).toHaveLength(1)
+  // While Claude sets up, there is no second Set up to press.
+  expect(await ui.find({ key: 'setup' })).toBeUndefined()
+  await $.command.run(IMPROVE)
+  await clock.advance(250)
+  expect(prompts).toHaveLength(1)
+
+  await turn($, prompts[0]!, 's1')
+  await clock.advance(0)
+  expect(await ui.find({ key: 'setup' })).toBeDefined()
+})
+
+test('an hourly-task update that was stopped is asked for again at the next /improve', async ($, on) => {
+  engine(on)
+  const clock = mock.clock(on)
+  mock.store(on, { dashboard: DASHBOARD })
+  const prompts = session(on)
+  host(on)
+  database(on)
+  viewer(on)
+
+  await $.command.run(IMPROVE)
+  await clock.advance(250)
+  expect(prompts).toHaveLength(1)
+  await turn($, prompts[0]!, 'u1', true)
+
+  await $.command.run(IMPROVE)
+  await clock.advance(250)
+  expect(prompts.filter(p => /bring my dashboard and its scheduled task up to date/.test(p))).toHaveLength(2)
+})
+
+test('after a reload of the mod, the chat that was watching goes on watching', async ($, on) => {
+  engine(on)
+  const clock = mock.clock(on)
+  mock.store(on, { dashboard: DASHBOARD, brief: BRIEF_VERSION })
+  session(on)
+  host(on)
+  const db = database(on)
+  // What this session's state held before the reload.
+  on('state.get', ($, e, next) =>
+    (e as { key?: string }).key === 'run'
+      ? ({ value: { value: { shape: 'run-1', value: { since: 0, asked: '', turnId: '', leftover: 0, leftoverAt: 0, isWatching: true } }, version: 3 } } as never)
+      : next(e),
+  )
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await clock.advance(30_000)
+  expect(db.reads).toBeGreaterThan(0)
+})
+
+test('the panel draws on every surface, before set-up and after', async ($, on) => {
+  mock.clock(on)
+  mock.store(on)
+  host(on)
+  database(on)
+  viewer(on)
+
+  for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
+    const ui = await $.ui.mount({ ...panel, surface })
+    expect((await ui.find({ key: 'setup' }))?.text).toBe('Set up AI Playground')
+    await ui.unmount()
+  }
+  await $.tool.call(setDashboard(DASHBOARD))
+  for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
+    const ui = await $.ui.mount({ ...panel, surface })
+    expect(await ui.find({ key: 'run' })).toBeDefined()
+    expect(await ui.find({ type: 'Link', text: 'Open your dashboard' })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
+test('/playground does what /improve does, and set-up finds a dashboard by its old name too', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  const prompts = session(on)
+  host(on)
+
+  await $.command.run({ ...IMPROVE, command: 'playground' })
+  await clock.advance(250)
+  expect(prompts).toHaveLength(1)
+  expect(prompts[0]).toMatch(/AI Playground: set me up/)
+  expect(prompts[0]).toMatch(/titled exactly "AI Playground" or "Self Improve"/)
 })

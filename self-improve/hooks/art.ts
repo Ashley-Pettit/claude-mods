@@ -1,5 +1,5 @@
 // The panel's one drawing, for surfaces that draw Svg (the desktop app): a
-// header saying where Self improve stands. The switches, the screenshots and
+// header saying where AI Playground stands. The switches, the screenshots and
 // the cherry-picking are all in the person's dashboard, a web page; the panel
 // only links to it and hands its requests to Claude. Animated with SMIL.
 
@@ -32,8 +32,8 @@ export const deckSvg = (deck: Deck) => {
   return hull(
     VIOLET,
     `
-  <text x="136" y="34" ${MONO} font-size="9.5" font-weight="700" letter-spacing="2.5" fill="${VIOLET}">AI EXPERIMENTAL // AUTO IMPROVE</text>
-  <text x="136" y="62" ${SANS} font-size="24" font-weight="800" fill="${INK}">Self improve</text>
+  <text x="136" y="34" ${MONO} font-size="9.5" font-weight="700" letter-spacing="1.8" fill="${VIOLET}">SELF-IMPROVEMENT CHERRY PICKER</text>
+  <text x="136" y="62" ${SANS} font-size="24" font-weight="800" fill="${INK}">AI Playground</text>
   <text x="136" y="84" ${MONO} font-size="9.5" font-weight="700" letter-spacing="1.2" fill="${deck.isBusy ? AMBER : deck.isLinked ? GREEN : MUTED}">${line}</text>
   <text x="136" y="108" ${SANS} font-size="11" fill="#c9d3ea">Switches, screenshots and cherry-picking are in your dashboard.</text>
   <g transform="translate(${CORE.x} ${CORE.y})">

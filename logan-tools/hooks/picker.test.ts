@@ -74,7 +74,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
 
     const ui = await $.ui.mount({ plugin: 'logan-tools', surface, component: 'AbovePrompt', props: BAND })
     expect(await ui.find({ type: 'Text', text: 'LOGAN AI' })).toBeUndefined()
-    // Router, then Self improve to its right.
+    // Router, then AI Playground to its right.
     expect((await ui.findAll({ type: 'Button' })).map(button => button.key)).toEqual(['logan-router', 'logan-improve'])
 
     await ui.press({ key: 'logan-router' })
@@ -83,13 +83,13 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(ran).toHaveLength(0)
   })
 
-  test(`${surface}: the Self improve button runs the Self improve mod's /improve`, async ($, on) => {
+  test(`${surface}: the AI Playground button runs the AI Playground mod's /improve`, async ($, on) => {
     statusRow(on)
     const commands: string[] = []
-    // Stands for the Self improve mod.
+    // Stands for the AI Playground mod.
     on('command.run', { command: 'improve' }, ($, e) => {
       commands.push(e.command)
-      return { text: 'Self improve opened.' }
+      return { text: 'AI Playground opened.' }
     })
 
     const ui = await $.ui.mount({ plugin: 'logan-tools', surface, component: 'AbovePrompt', props: BAND })
@@ -98,7 +98,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(commands).toEqual(['improve'])
   })
 
-  test(`${surface}: without the Self improve mod, its button says how to get it`, async ($, on) => {
+  test(`${surface}: without the AI Playground mod, its button says how to get it`, async ($, on) => {
     statusRow(on)
     const shown: string[] = []
     on('ui.toast', ($, e) => {
@@ -110,7 +110,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await ui.press({ key: 'logan-improve' })
 
     expect(shown).toHaveLength(1)
-    expect(shown[0]).toMatch(/Self improve isn't loaded/)
+    expect(shown[0]).toMatch(/AI Playground isn't loaded/)
   })
 
   test(`${surface}: picking the prompt row opens nothing`, async ($, on) => {

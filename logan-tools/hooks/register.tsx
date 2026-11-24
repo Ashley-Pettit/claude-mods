@@ -20,7 +20,7 @@ const PROMPT = 'none'
 const ROUTER = 'logan-router'
 const TITLE = 'Rapid deployment router'
 const STORE_KEY = 'routes'
-// The Self improve mod's slash command, which its button in the band runs.
+// The AI Playground mod's slash command (the self-improve plugin), which its button in the band runs.
 const IMPROVE = 'improve'
 // The tool Claude reports a test run's outcome with.
 const RECORD_TOOL = 'mcp__logan-tools__record_test_result'
@@ -197,17 +197,17 @@ export const register: Register = on => {
       void update($, opens, n => n + 1)
     }
 
-    // Self improve is a mod of its own: its button here runs that mod's /improve.
+    // AI Playground is a mod of its own: its button here runs that mod's /improve.
     const openImprove = async () => {
       try {
         await $.command.run({ command: IMPROVE })
       } catch {
-        $.ui.toast(`Self improve isn't loaded in this chat. Start a new chat, then type /${IMPROVE}.`)
+        $.ui.toast(`AI Playground isn't loaded in this chat. Start a new chat, then type /${IMPROVE}.`)
       }
     }
 
     // Tucked at the right of the band: the launcher, the way into the router,
-    // and the way into Self improve.
+    // and the way into AI Playground.
     return (
       <Box flexDirection="column">
         {below}
@@ -216,8 +216,8 @@ export const register: Register = on => {
           <Button key="logan-router" label="Router" onPress={() => void openRouter($)}>
             <Text color="claude">⇄</Text> Router
           </Button>
-          <Button key="logan-improve" label="Self improve" onPress={openImprove}>
-            <Text color="claude">✦</Text> Self improve
+          <Button key="logan-improve" label="AI Playground" onPress={openImprove}>
+            <Text color="claude">✦</Text> AI Playground
           </Button>
         </Box>
         {e.surface !== 'terminal' && 'Svg' in elements ? <elements.Svg key="logan-gap" source={GAP} alt="" /> : null}

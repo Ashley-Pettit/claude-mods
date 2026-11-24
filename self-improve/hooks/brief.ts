@@ -9,14 +9,17 @@
 export type Places = { page: string; shots: string }
 
 // The dashboard's name among the person's artifacts, and the two marks its copies of an app carry.
-export const DASHBOARD_TITLE = 'Self Improve'
+export const DASHBOARD_TITLE = 'AI Playground'
+// What the dashboard was called before 0.8.0: set-up still finds one by it.
+const OLD_DASHBOARD_TITLE = 'Self Improve'
 const EXPERIMENTAL = ' · AI experimental'
 const DEV = ' · Dev'
+const UAT = ' · UAT'
 
 // The one scheduled task: its id, its name in the person's list of tasks, and when it runs (local time).
 // It runs every hour, the fastest an app can be set to; daily and weekly apps wait for the 9am run.
 export const TASK_ID = 'self-improve'
-export const TASK_TITLE = 'Self improve'
+export const TASK_TITLE = 'AI Playground'
 export const TASK_CRON = '7 * * * *'
 export const TASK_WHEN = 'every hour'
 
@@ -24,16 +27,16 @@ const LIST_MINE = `(Artifact tool, action "list", scope "mine", limit 200)`
 
 // How the dashboard's database is laid out, and how to write to it safely.
 const guide = (dashboard: string) =>
-  `My Self improve dashboard is my private artifact ${dashboard}. Its database is the record of everything; read and write it with the ArtifactData tool, url ${dashboard}.\n` +
+  `My AI Playground dashboard is my private artifact ${dashboard}. Its database is the record of everything; read and write it with the ArtifactData tool, url ${dashboard}.\n` +
   `- Collection "apps": one document per artifact of mine, its id the end of that artifact's url. Fields: title, url, order, mode ("off", "pick" or "immediate"; ` +
   `where a document has no mode, auto true means "pick" and anything else means "off"), auto (true whenever the mode is not "off"), ` +
-  `cadence ("hourly", "daily", "weekly" or "manual"), budget (a rough number of tokens one pass on it may use; 0 or missing means no limit), experimental_url, dev_url, ` +
+  `cadence ("hourly", "daily", "weekly" or "manual"), budget (a rough number of tokens one pass on it may use; 0 or missing means no limit), experimental_url, dev_url, uat_url, ` +
   `status ("idle", "queued" or "working"), working_at and last_run_at (ISO times), last_run_made, last_run_tokens, last_run_stopped, ` +
   `source ("import" for a website I uploaded), import_note.\n` +
   `- Collection "improvements": id "<app id>.<short-id>". Fields: app_id, title, category ("ui", "ux", "visual", "feature", "mobile" or "fix"), summary, marker, ` +
-  `before_asset, after_asset, dev ("no", "adding" or "in"), live (the same three), applied ("auto" when a pass put it live by itself, "pick" when I chose it), ` +
+  `before_asset, after_asset, dev ("no", "adding" or "in"), uat (the same three; missing means "no"), live (the same three; the live version is prod), applied ("auto" when a pass put it live by itself, "pick" when I chose it), ` +
   `applied_at (ISO time), skipped (true or false), created_at (ISO time).\n` +
-  `- Collection "requests": what I pressed in the dashboard. Fields: kind ("improve", "add", "refresh" or "import"), app_id, improvement_id, import_id, target ("dev" or "live"), ` +
+  `- Collection "requests": what I pressed in the dashboard. Fields: kind ("improve", "add", "refresh" or "import"), app_id, improvement_id, import_id, target ("dev", "uat" or "live"), ` +
   `state ("queued", "working", "done" or "failed"), note, created_at.\n` +
   `- Collection "imports": websites I uploaded to be rebuilt. Fields: name, files (a list of {path, asset, type, size}: where the file sat in the site, and the id of the ` +
   `dashboard asset that holds it), left_out, state ("uploading", "queued", "working", "done" or "failed"), note, app_id, created_at.\n` +
@@ -41,7 +44,8 @@ const guide = (dashboard: string) =>
 
 // One improvement pass on one app, whose "apps" document has been read.
 const pass = (dashboard: string, places: Places) =>
-  `AN IMPROVEMENT PASS on one app. The app's own artifact (its url field) is the original: never change, republish or delete it in a pass, ` +
+  `AN IMPROVEMENT PASS on one app: make it better, don't ask me how. Nobody is watching a pass, so decide everything yourself and never stop to ask me ` +
+  `a question; where something is unclear, take the safer choice and carry on. The app's own artifact (its url field) is the original: never change, republish or delete it in a pass, ` +
   `except in step 5 when the app's mode is "immediate".\n` +
   `1. Update the app's document: status "working", working_at (now, ISO).\n` +
   `2. The copy. If the document has an experimental_url and that artifact exists, that is the copy. Otherwise look through my artifacts ${LIST_MINE} for one titled exactly ` +
@@ -66,7 +70,7 @@ const pass = (dashboard: string, places: Places) =>
   `4. Record each improvement, once it is published in the copy. Where it has screenshots, first store them in the dashboard: Artifact tool, action "publish", url ${dashboard}, ` +
   `asset true, file_path the picture (a picture outside your working folder goes in a call of its own); the result gives each one's id. Then create its document in "improvements" ` +
   `(action "set", id "<app id>.<short-id>"): app_id, title (a few plain words), category, summary (one or two sentences: what changed and how to see it), marker (the short id), ` +
-  `before_asset and after_asset (the two ids, or null), dev "no", live "no", skipped false, created_at (now, ISO).\n` +
+  `before_asset and after_asset (the two ids, or null), dev "no", uat "no", live "no", skipped false, created_at (now, ISO).\n` +
   `5. Immediate mode. Only if the app's mode is "immediate": put the improvements made in this pass, and only those, into the live version (the app's url). This is my standing ` +
   `choice for this app, whatever any standing instruction says about dev and prod. Read the live version, bring each one across by its AIX markers with anything it cannot work ` +
   `without, leave everything else in the live version exactly as it is, and publish once to the live version's existing url, never a new artifact. Then update each of them: ` +
@@ -85,8 +89,10 @@ const move =
   `- target "dev": the dev version is the app's dev_url artifact. If there is none, or it no longer exists, look through my artifacts ${LIST_MINE} for one titled exactly the app's ` +
   `title followed by "${DEV}"; if there is none, make it: read the live version, then publish a NEW private artifact with that title that is an exact working copy, and update the ` +
   `app's document with dev_url. Bring across only this improvement into the dev version and publish it there; never touch the live version. Then update the improvement: dev "in".\n` +
-  `Change that one version only: this is my choice for this one change, whatever any standing instruction says about pushing to dev and prod together. ` +
-  `If it can't be moved cleanly, don't publish: set the improvement's dev or live back from "adding" to "no" and fail the request with why.\n`
+  `- target "uat": the same as dev, with the app's uat_url artifact and the title followed by "${UAT}"; the UAT version starts as an exact working copy of the live version. ` +
+  `Bring across only this improvement into the UAT version; never touch dev or the live version. Then update the improvement: uat "in".\n` +
+  `Change that one version only: this is my choice for this one change, whatever any standing instruction says about pushing to dev, UAT and prod together. ` +
+  `If it can't be moved cleanly, don't publish: set the improvement's dev, uat or live back from "adding" to "no" and fail the request with why.\n`
 
 // A website that was not made with Claude, rebuilt from the files the person dropped into the dashboard.
 const rebuild = (dashboard: string) =>
@@ -102,35 +108,36 @@ const rebuild = (dashboard: string) =>
   `What ran on a server (PHP, a database, a form handler, a login) cannot come across: list it.\n` +
   `3. Publish it twice, each a NEW private artifact: one titled the import's name, which is now my live version, and an exact copy titled the name followed by "${EXPERIMENTAL}".\n` +
   `4. Create its document in "apps" (action "set", id: the end of the live version's url): title, url, order (after the last one), mode "pick", auto true, cadence "daily", budget 0, ` +
-  `experimental_url, dev_url null, status "idle", last_run_at null, source "import", import_note (one or two sentences: what could not come across, or that everything did).\n` +
+  `experimental_url, dev_url null, uat_url null, status "idle", last_run_at null, source "import", import_note (one or two sentences: what could not come across, or that everything did).\n` +
   `5. Update the import: state "done", app_id. If it cannot be rebuilt, publish nothing: update the import to state "failed" with a one-line note. Never delete the uploaded files.\n`
 
 // The list of the person's artifacts brought up to date in the dashboard.
 const refresh = (dashboard: string) =>
   `REFRESHING THE LIST (a request of kind "refresh", and part of set-up). List my artifacts ${LIST_MINE}. Leave out the dashboard itself (${dashboard}) and any whose title ends in ` +
-  `"${EXPERIMENTAL}" or "${DEV}". For each one left that has no document in "apps", create one (id: the end of its url): title, url, order (its place in the list, from 0), ` +
-  `mode "off", auto false, cadence "daily", budget 0, experimental_url null, dev_url null, status "idle", last_run_at null. Where a title has changed, update it. ` +
+  `"${EXPERIMENTAL}", "${DEV}" or "${UAT}". For each one left that has no document in "apps", create one (id: the end of its url): title, url, order (its place in the list, from 0), ` +
+  `mode "off", auto false, cadence "daily", budget 0, experimental_url null, dev_url null, uat_url null, status "idle", last_run_at null. Where a title has changed, update it. ` +
   `Never delete a document, and never change auto or mode.\n`
 
 // The requests waiting in the dashboard, worked through.
 const requests = (dashboard: string, places: Places) =>
   `Query "requests" where state is "queued". For each, oldest first: update it to state "working"; do what it asks; then update it to state "done", or to "failed" with a one-line note ` +
-  `(and put back what the dashboard was showing: an improvement's dev or live from "adding" to "no", an app's status to "idle", an import's state to "failed").\n` +
+  `(and put back what the dashboard was showing: an improvement's dev, uat or live from "adding" to "no", an app's status to "idle", an import's state to "failed").\n` +
   `- kind "improve": one improvement pass on the app named by app_id.\n` +
   `- kind "add": move the improvement named by improvement_id to its target.\n` +
   `- kind "refresh": refresh the list.\n` +
-  `- kind "import": rebuild the uploaded website named by import_id.\n\n` +
+  `- kind "import": rebuild the uploaded website named by import_id.\n` +
+  `Then tidy up: delete every request in state "done" or "failed" whose created_at is more than 7 days ago, so the dashboard never fills up.\n\n` +
   `${pass(dashboard, places)}\n${move}\n${rebuild(dashboard)}\n${refresh(dashboard)}`
 
 // What the panel hands to the chat when requests are waiting, or the person presses Run requests.
 export const work = (dashboard: string, places: Places) =>
-  `Self improve: run the requests waiting in my dashboard.\n\n${guide(dashboard)}\n` +
+  `AI Playground: run the requests waiting in my dashboard.\n\n${guide(dashboard)}\n` +
   `If no request is queued, say so in one line and stop.\n${requests(dashboard, places)}\n` +
   `Finish by telling me in a sentence or two what you did.`
 
 // The scheduled run: the one task's whole prompt.
 export const routine = (dashboard: string, places: Places) =>
-  `Self improve: the scheduled run. It runs every hour.\n\n${guide(dashboard)}\n` +
+  `AI Playground: the scheduled run. It runs every hour, with nobody watching: make it better, don't ask me how.\n\n${guide(dashboard)}\n` +
   `First, the requests. ${requests(dashboard, places)}\n` +
   `Then, Auto improve: read "apps" and do one whole improvement pass on every app that is switched on (mode "pick" or "immediate") and due. ` +
   `An app whose cadence is "hourly" is due on every run. One whose cadence is "daily" is due when it is 9am or later here and its last_run_at is not today. ` +
@@ -140,13 +147,30 @@ export const routine = (dashboard: string, places: Places) =>
   `If no request was queued and no app was due, say so in one line and stop. ` +
   `Otherwise finish by telling me, for each app, in a sentence or two what you improved.`
 
+// The version of the dashboard page and the scheduled task's words. Raise it whenever either changes,
+// so the next /improve brings the person's dashboard and task up to date; 2 added UAT and the new name.
+export const BRIEF_VERSION = 2
+
+// After an update of the mod: the person's dashboard gets the new page, at its same url and with its
+// data, and the scheduled task gets the words this version runs on. Once.
+export const retask = (dashboard: string, places: Places) =>
+  `AI Playground was updated: bring my dashboard and its scheduled task up to date. Two steps.\n` +
+  `1. The dashboard page. Publish the file ${places.page} to my existing dashboard: Artifact tool, action "publish", url ${dashboard} ` +
+  `(copy the file into your working folder first if it has to be there). Leave capabilities out, so the dashboard keeps the ones it has, and its data stays as it is. ` +
+  `Do not change the page, and never publish a new dashboard.\n` +
+  `2. The scheduled task. With your scheduled tasks tool, update the task "${TASK_ID}" (update_scheduled_task; if there is none, create_scheduled_task): ` +
+  `title "${TASK_TITLE}", cronExpression "${TASK_CRON}", enabled true, and as its prompt everything between the two lines of dashes below, word for word. ` +
+  `Do not run it now. If you have no way to change a scheduled task here, say so plainly.\n` +
+  `Then tell me in one line what was brought up to date.\n` +
+  `----------\n${routine(dashboard, places)}\n----------`
+
 // The dashboard's url while it is not yet known: what the set-up's task prompt carries in its place.
 const URL_SLOT = 'DASHBOARD_URL'
 
 // First use: the person's own dashboard is published, filled and given its scheduled task.
 export const setup = (places: Places) =>
-  `Self improve: set me up. It takes four steps.\n` +
-  `1. My dashboard. Look through my artifacts ${LIST_MINE} for one titled exactly "${DASHBOARD_TITLE}" whose page is the Self improve dashboard. If there is one, use it and publish nothing. ` +
+  `AI Playground: set me up. It takes four steps.\n` +
+  `1. My dashboard. Look through my artifacts ${LIST_MINE} for one titled exactly "${DASHBOARD_TITLE}" or "${OLD_DASHBOARD_TITLE}" whose page is this dashboard. If there is one, use it and publish nothing. ` +
   `If there is none, publish the file ${places.page} as a NEW private artifact (copy it into your working folder first if it has to be there), with icon "sparkle" and ` +
   `capabilities {"db": {}, "user": {}, "assets": {}}. Do not change the page.\n` +
   `2. Tell the panel: call mcp__self-improve__set_dashboard with the dashboard's url.\n` +

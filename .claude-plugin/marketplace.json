@@ -30,7 +30,7 @@
     {
       "name": "self-improve",
       "source": "./self-improve",
-      "description": "Auto improve for your Claude artifacts, with your own dashboard to cherry-pick from"
+      "description": "AI Playground – App Self-Improvement Cherry Picker: Claude improves a private copy of each app, and you cherry-pick into dev, UAT or prod"
     },
     {
       "name": "hackerman",

@@ -8,8 +8,33 @@ Private. One marketplace, `ash-mods`, holding every mod I use, so each of my com
 | `lgtm-flash` | The LGTM ship sails past after Claude changes code |
 | `logan-tools` | Logan AI launcher above the prompt, and the Rapid deployment router |
 | `town-bell` | Rings the town bell when a test, build or install fails |
-| `self-improve` | Auto improve for my Claude artifacts, from my Self Improve dashboard |
+| `self-improve` | **AI Playground – App Self-Improvement Cherry Picker**: Claude improves a private copy of each app, and I cherry-pick into dev, UAT or prod |
 | `hackerman` | A busy developer screen while Claude works, after `/hack on` |
+
+## AI Playground – App Self-Improvement Cherry Picker
+
+Installed as `self-improve`. Open it with `/playground` or `/improve`.
+
+### Why an AI playground comes before dev
+
+AI Playground gives each app you switch on a four-step path:
+
+| Stage | What it is for |
+| --- | --- |
+| **AI playground** | Claude's own private copy (titled `<app> · AI experimental`). Every hour it makes the app better, without asking, and records each improvement with before and after pictures. Most ideas stay here. |
+| **Dev** | Your workbench. Only the improvements you cherry-picked, to try together and fix up. |
+| **UAT** | The rehearsal. People check it works for them before it ships. |
+| **Prod** | The live app everyone uses. |
+
+**Why not let Claude work straight in dev?** Dev should only hold work you chose. Claude makes new ideas every hour, some great and some not, and pouring them all into dev would bury your own work and leave you sorting out which change broke what. The playground keeps every experiment in a copy of its own, so you can judge each one on its own and throw any away at no cost. Nothing leaves it until you cherry-pick it, so every change in dev is one you meant to make.
+
+### How to use it
+
+1. Run `/playground`. The first time, Claude publishes your AI Playground dashboard and makes the hourly task.
+2. In the dashboard's **Auto improve** tab, set an app to **Cherry-pick** and choose how often it runs and its token budget.
+3. In the **Cherry-pick** tab, press **Add to dev**, **Add to UAT** or **Add to prod** on the improvements you want, or **Skip** the rest.
+
+**Immediate** mode skips dev and UAT and puts each improvement straight into prod, so it asks you twice before it turns on.
 
 ## Set up a computer
 
