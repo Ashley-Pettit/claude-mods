@@ -19,7 +19,7 @@ const runAtom = atom(
 
 const PANE = 'self-improve'
 const TITLE = 'AI Playground'
-// /improve, which the logan-tools mod's button runs, and /playground, by the name.
+// /improve, the original name (another mod's button may run it), and /playground, by the name.
 const COMMAND = 'improve'
 const ALIAS = 'playground'
 const ACCENT = '#7c3aed'
