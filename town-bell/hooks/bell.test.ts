@@ -86,6 +86,36 @@ test('an everyday command that fails, like a grep with no match, rings nothing',
   expect(rung.times).toBe(0)
 })
 
+for (const command of ['git push', 'git push origin main', "git -C '/c/my repo' push origin main", 'git add . && git --no-pager push']) {
+  test(`a failed push rings the bell: ${command}`, async ($, on) => {
+    mock.clock(on)
+    statusRow(on)
+    const rung = speaker(on)
+    shell(on, true)
+
+    const ui = await $.ui.mount({ plugin: 'town-bell', surface: 'desktop', component: 'AbovePrompt', props: BAND })
+    await $.tool.call(run(command))
+
+    expect(await ui.find({ type: 'Svg' })).toBeDefined()
+    expect(rung.times).toBe(1)
+  })
+}
+
+for (const command of ['git stash push', 'git pull', 'git log --grep push']) {
+  test(`other git commands that fail ring nothing: ${command}`, async ($, on) => {
+    mock.clock(on)
+    statusRow(on)
+    const rung = speaker(on)
+    shell(on, true)
+
+    const ui = await $.ui.mount({ plugin: 'town-bell', surface: 'desktop', component: 'AbovePrompt', props: BAND })
+    await $.tool.call(run(command))
+
+    expect(await ui.find({ type: 'Svg' })).toBeUndefined()
+    expect(rung.times).toBe(0)
+  })
+}
+
 test('the bell falls quiet once the villagers are inside', async ($, on) => {
   const clock = mock.clock(on)
   statusRow(on)

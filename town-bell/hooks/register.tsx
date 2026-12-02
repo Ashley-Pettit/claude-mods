@@ -11,6 +11,8 @@ const SHELL = /^(Bash|PowerShell)$/
 // A grep that finds nothing, or a missing file, fails quietly all day long.
 const WATCHED =
   /\b(test|tests|jest|vitest|pytest|mocha|playwright|cypress|tsc|eslint|lint|build|compile|make|cargo|gradle|mvn|msbuild|dotnet|npm|pnpm|yarn|bun|pip|deploy|validate)\b/i
+// A push too, with any options git takes before it (git -C <folder> push), but not git stash push.
+const GIT_PUSH = /\bgit(?:\.exe)?(?:\s+(?:-c\s+(?:'[^']*'|"[^"]*"|\S+)|--?[\w-]+(?:=(?:'[^']*'|"[^"]*"|\S+))?))*\s+push\b/i
 const SHOW_MS = DUR * 1000 + 200
 
 let quiet: { cancel: () => void } | undefined
@@ -56,7 +58,7 @@ export const register: Register = on => {
   on('tool.call', { tool: SHELL }, async ($, e, next) => {
     const ran = await next(e)
     const command = (e as { command?: string }).command ?? ''
-    if (ran.deny === undefined && ran.isError === true && WATCHED.test(command)) await ring($, command)
+    if (ran.deny === undefined && ran.isError === true && (WATCHED.test(command) || GIT_PUSH.test(command))) await ring($, command)
     return ran
     // A fault in the bell must never hold a command back.
   }).catch(($, e, next) => next(e))
