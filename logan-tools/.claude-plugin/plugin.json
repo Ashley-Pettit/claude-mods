@@ -1,1 +1,0 @@
-{ "name": "logan-tools", "version": "0.16.3", "description": "A Logan AI launcher above the prompt, and the Rapid deployment router: dev and prod for each app, with a prod padlock and test runs", "author": { "name": "Ash" }, "types": "./types/index.d.ts" }

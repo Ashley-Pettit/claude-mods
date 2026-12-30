@@ -18,11 +18,6 @@
       "description": "Flashes LGTM above the prompt after Claude changes code"
     },
     {
-      "name": "logan-tools",
-      "source": "./logan-tools",
-      "description": "A Logan AI launcher above the prompt, and the Rapid deployment router"
-    },
-    {
       "name": "town-bell",
       "source": "./town-bell",
       "description": "Rings the town bell when a test, build or install command fails"
